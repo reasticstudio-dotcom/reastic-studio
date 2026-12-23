@@ -174,6 +174,9 @@
         <button data-tab="clients" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900">
           <i data-lucide="users" class="w-3.5 h-3.5"></i> Data Klien & Booking
         </button>
+        <button data-tab="packages" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900">
+          <i data-lucide="tags" class="w-3.5 h-3.5"></i> Daftar Paket
+        </button>
         <button data-tab="calendar" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900">
           <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Kalender Booking
         </button>
@@ -289,7 +292,37 @@
         </div>
       </section>
 
-      <!-- TAB 3: KALENDER BOOKING -->
+      <!-- TAB 3: DAFTAR PAKET (GROUP) -->
+      <section id="tab-packages" class="tab-content hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white">Daftar Paket Foto</h2>
+            <p class="text-xs text-zinc-400">Kelompokkan paket berdasarkan group (contoh: <code class="text-amber-400">pasphoto</code> → <code class="text-white">pasphoto paket a</code>, 1 pax, Rp 10.000).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openPackageModal()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Paket
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="packageSearch" type="text" placeholder="Cari nama paket, group, atau pax..."
+              class="w-full bg-zinc-900 border border-zinc-800 focus:border-amber-500 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-zinc-500 outline-none" />
+          </div>
+          <select id="packageGroupFilter" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-zinc-200 outline-none">
+            <option value="ALL">Semua Group</option>
+          </select>
+        </div>
+
+        <div id="packagesContainer" class="space-y-4">
+          <p class="p-8 text-center text-xs text-zinc-500 bg-zinc-900 border border-zinc-800 rounded-2xl">Memuat daftar paket...</p>
+        </div>
+      </section>
+
+      <!-- TAB 4: KALENDER BOOKING -->
       <section id="tab-calendar" class="tab-content hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -305,7 +338,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: KEUANGAN -->
+      <!-- TAB 5: KEUANGAN -->
       <section id="tab-finance" class="tab-content hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -371,7 +404,7 @@
         </div>
       </section>
 
-      <!-- TAB 5: GOOGLE SHEETS & INVOICE -->
+      <!-- TAB 6: GOOGLE SHEETS & INVOICE -->
       <section id="tab-sheets" class="tab-content hidden space-y-5">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -410,10 +443,40 @@
             <input id="bPhone" type="tel" required placeholder="081234567890" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
           </div>
         </div>
-        <div>
-          <label class="block text-zinc-400 mb-1">Menu / Paket Foto *</label>
-          <input id="bPackage" type="text" required placeholder="Contoh: Self Photo Studio" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+
+        <!-- Pilih Paket berdasarkan Group -->
+        <div class="bg-zinc-950/70 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-amber-400">Pilih dari Daftar Paket (Opsional)</span>
+            <button type="button" onclick="closeBookingModal(); switchTab('packages');" class="text-[11px] text-zinc-400 hover:text-amber-400 underline">Kelola Paket</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-zinc-400 mb-1">Group Paket</label>
+              <select id="bPackageGroup" class="w-full bg-zinc-900 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2 text-white outline-none">
+                <option value="">-- Semua Group --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Pilih Paket</label>
+              <select id="bPackageSelect" class="w-full bg-zinc-900 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2 text-white outline-none">
+                <option value="">-- Pilih Paket --</option>
+              </select>
+            </div>
+          </div>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-zinc-400 mb-1">Menu / Paket Foto *</label>
+            <input id="bPackage" type="text" required placeholder="Contoh: pasphoto paket a" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Jumlah Pax *</label>
+            <input id="bPax" type="number" min="1" required value="1" placeholder="1" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-zinc-400 mb-1">Tanggal Booking *</label>
@@ -427,11 +490,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-zinc-400 mb-1">Total Harga (Rp) *</label>
-            <input id="bTotal" type="number" min="0" required placeholder="350000" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+            <input id="bTotal" type="number" min="0" required placeholder="10000" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
           </div>
           <div>
             <label class="block text-zinc-400 mb-1">Nominal DP / Dibayar (Rp) *</label>
-            <input id="bDp" type="number" min="0" required placeholder="150000" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+            <input id="bDp" type="number" min="0" required placeholder="10000" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
           </div>
         </div>
         <div>
@@ -444,6 +507,46 @@
         <div class="flex justify-end gap-2 pt-3 border-t border-zinc-800">
           <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold">Batal</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold">Simpan Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PAKET (ADD / EDIT) ==================== -->
+  <div id="packageModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="packageModalTitle" class="text-base font-bold text-white">Tambah Paket Foto</h3>
+        <button onclick="closePackageModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="packageForm" class="space-y-3.5 text-xs">
+        <input type="hidden" id="packageId" />
+        <div>
+          <label class="block text-zinc-400 mb-1">Group Paket *</label>
+          <input id="pGroup" type="text" list="groupSuggestions" required placeholder="Contoh: pasphoto"
+            class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          <datalist id="groupSuggestions"></datalist>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Nama Paket *</label>
+          <input id="pName" type="text" required placeholder="Contoh: pasphoto paket a"
+            class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-zinc-400 mb-1">Jumlah Pax *</label>
+            <input id="pPax" type="number" min="1" required value="1" placeholder="1"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Harga (Rp) *</label>
+            <input id="pPrice" type="number" min="0" step="100" required placeholder="10000"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-zinc-800">
+          <button type="button" onclick="closePackageModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold">Simpan Paket</button>
         </div>
       </form>
     </div>
@@ -527,6 +630,7 @@
           <div>
             <p class="text-zinc-500 print-muted-text text-[11px]">Paket / Menu Foto</p>
             <p id="invPackage" class="font-bold text-sm text-white print-dark-text mt-0.5">-</p>
+            <p id="invPax" class="text-[11px] text-zinc-400 print-muted-text mt-0.5">1 pax</p>
           </div>
           <p id="invTotal" class="font-extrabold text-sm text-white print-dark-text">Rp 0</p>
         </div>
@@ -568,6 +672,7 @@
       getFirestore,
       doc,
       getDoc,
+      getDocs,
       collection,
       addDoc,
       updateDoc,
@@ -591,6 +696,9 @@
     const STUDIO_WA = "6285156094019";
     const STUDIO_DOC = "reastic";
     const EXPENSE_CATEGORIES = ["Kertas", "Tinta", "Token", "Dekor", "Gaji Karyawan"];
+    const DEFAULT_PACKAGES = [
+      { group: "pasphoto", name: "pasphoto paket a", pax: 1, price: 10000 }
+    ];
 
     const app = initializeApp(firebaseConfig);
     try { if (typeof window !== "undefined") getAnalytics(app); } catch (_) {}
@@ -599,13 +707,19 @@
 
     let bookings = [];
     let expenses = [];
+    let packages = [];
+    let seededPackages = false;
     let currentPeriod = "week";
     let activeInvoiceId = null;
     let unsubBookings = null;
     let unsubExpenses = null;
+    let unsubPackages = null;
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
     const todayISO = () => new Date().toISOString().slice(0, 10);
+    const normalizeGroup = (g) => String(g || "umum").trim().toLowerCase() || "umum";
+    const normalizePax = (p) => Math.max(1, Number(p || 1));
+
     const showToast = (msg, type = "success") => {
       const container = document.getElementById("toastContainer");
       const el = document.createElement("div");
@@ -684,8 +798,7 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      if (unsubBookings) unsubBookings();
-      if (unsubExpenses) unsubExpenses();
+      [unsubBookings, unsubExpenses, unsubPackages].forEach((u) => u && u());
       await signOut(auth);
       localStorage.removeItem("reastic_username");
       localStorage.removeItem("reastic_role");
@@ -697,8 +810,7 @@
       const appShell = document.getElementById("appShell");
 
       if (!user) {
-        if (unsubBookings) unsubBookings();
-        if (unsubExpenses) unsubExpenses();
+        [unsubBookings, unsubExpenses, unsubPackages].forEach((u) => u && u());
         loginScreen.classList.remove("hidden");
         appShell.classList.add("hidden");
         return;
@@ -711,9 +823,20 @@
       attachRealtimeListeners();
     });
 
+    async function seedDefaultPackagesIfEmpty() {
+      if (seededPackages) return;
+      seededPackages = true;
+      const pkgCol = collection(db, "studios", STUDIO_DOC, "packages");
+      const snap = await getDocs(pkgCol);
+      if (snap.empty) {
+        for (const p of DEFAULT_PACKAGES) {
+          await addDoc(pkgCol, { ...p, createdAt: serverTimestamp() });
+        }
+      }
+    }
+
     function attachRealtimeListeners() {
-      if (unsubBookings) unsubBookings();
-      if (unsubExpenses) unsubExpenses();
+      [unsubBookings, unsubExpenses, unsubPackages].forEach((u) => u && u());
 
       unsubBookings = onSnapshot(
         query(collection(db, "studios", STUDIO_DOC, "bookings"), orderBy("bookingDate", "asc")),
@@ -725,6 +848,19 @@
         query(collection(db, "studios", STUDIO_DOC, "expenses"), orderBy("date", "desc")),
         (snap) => { expenses = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderAll(); },
         (err) => showToast("Error sync pengeluaran: " + err.message, "error")
+      );
+
+      unsubPackages = onSnapshot(
+        query(collection(db, "studios", STUDIO_DOC, "packages"), orderBy("group", "asc")),
+        async (snap) => {
+          packages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (!packages.length && !seededPackages) {
+            try { await seedDefaultPackagesIfEmpty(); } catch (_) {}
+          }
+          renderPackages();
+          syncBookingPackageSelectors();
+        },
+        (err) => showToast("Error sync paket: " + err.message, "error")
       );
     }
 
@@ -758,10 +894,203 @@
 
     document.getElementById("clientSearch").addEventListener("input", renderClientsTable);
     document.getElementById("clientStatusFilter").addEventListener("change", renderClientsTable);
+    document.getElementById("packageSearch").addEventListener("input", renderPackages);
+    document.getElementById("packageGroupFilter").addEventListener("change", renderPackages);
 
+    // ==================== PAKET (GROUP & PAX) CRUD & SELECTOR ====================
+    function getUniqueGroups() {
+      return [...new Set(packages.map((p) => normalizeGroup(p.group)))].sort();
+    }
+
+    function syncBookingPackageSelectors() {
+      const groupSel = document.getElementById("bPackageGroup");
+      const prevGroup = groupSel.value;
+      const groups = getUniqueGroups();
+
+      groupSel.innerHTML = `<option value="">-- Semua Group --</option>` +
+        groups.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      if (groups.includes(prevGroup)) groupSel.value = prevGroup;
+
+      populatePackageDropdown(groupSel.value);
+
+      const datalist = document.getElementById("groupSuggestions");
+      datalist.innerHTML = groups.map((g) => `<option value="${escapeHtml(g)}"></option>`).join("");
+    }
+
+    function populatePackageDropdown(selectedGroup = "") {
+      const pkgSel = document.getElementById("bPackageSelect");
+      const list = selectedGroup
+        ? packages.filter((p) => normalizeGroup(p.group) === selectedGroup)
+        : packages;
+
+      pkgSel.innerHTML = `<option value="">-- Pilih Paket --</option>` +
+        list
+          .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+          .map((p) => {
+            const pax = normalizePax(p.pax);
+            return `<option value="${escapeHtml(p.id)}" data-name="${escapeHtml(p.name)}" data-pax="${pax}" data-price="${Number(p.price || 0)}">${escapeHtml(p.name)} • ${pax} pax (${rp(p.price)})</option>`;
+          })
+          .join("");
+    }
+
+    document.getElementById("bPackageGroup").addEventListener("change", (e) => {
+      populatePackageDropdown(e.target.value);
+    });
+
+    document.getElementById("bPackageSelect").addEventListener("change", (e) => {
+      const opt = e.target.selectedOptions[0];
+      if (!opt || !opt.value) return;
+      const pax = normalizePax(opt.dataset.pax);
+      const baseName = opt.dataset.name || "";
+      document.getElementById("bPackage").value = `${baseName} (${pax} pax)`;
+      document.getElementById("bPax").value = pax;
+      document.getElementById("bTotal").value = Number(opt.dataset.price || 0);
+      if (!document.getElementById("bookingId").value) {
+        document.getElementById("bDp").value = Number(opt.dataset.price || 0);
+        document.getElementById("bStatus").value = "LUNAS";
+      }
+    });
+
+    window.openPackageModal = (id = null) => {
+      document.getElementById("packageForm").reset();
+      document.getElementById("packageId").value = "";
+      if (id) {
+        const p = packages.find((x) => x.id === id);
+        if (!p) return;
+        document.getElementById("packageModalTitle").textContent = "Edit Paket Foto";
+        document.getElementById("packageId").value = p.id;
+        document.getElementById("pGroup").value = p.group || "";
+        document.getElementById("pName").value = p.name || "";
+        document.getElementById("pPax").value = normalizePax(p.pax);
+        document.getElementById("pPrice").value = p.price ?? 0;
+      } else {
+        document.getElementById("packageModalTitle").textContent = "Tambah Paket Foto";
+        document.getElementById("pGroup").value = "pasphoto";
+        document.getElementById("pPax").value = 1;
+      }
+      document.getElementById("packageModal").classList.remove("hidden");
+    };
+    window.closePackageModal = () => document.getElementById("packageModal").classList.add("hidden");
+
+    document.getElementById("packageForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("packageId").value;
+      const payload = {
+        group: normalizeGroup(document.getElementById("pGroup").value),
+        name: document.getElementById("pName").value.trim(),
+        pax: normalizePax(document.getElementById("pPax").value),
+        price: Number(document.getElementById("pPrice").value || 0)
+      };
+
+      try {
+        if (id) {
+          await updateDoc(doc(db, "studios", STUDIO_DOC, "packages", id), payload);
+          showToast("Paket berhasil diperbarui.");
+        } else {
+          await addDoc(collection(db, "studios", STUDIO_DOC, "packages"), {
+            ...payload,
+            createdAt: serverTimestamp()
+          });
+          showToast("Paket baru berhasil ditambahkan!");
+        }
+        closePackageModal();
+      } catch (err) {
+        showToast("Gagal menyimpan paket: " + err.message, "error");
+      }
+    });
+
+    window.deletePackage = async (id) => {
+      if (!confirm("Hapus paket ini dari daftar?")) return;
+      try {
+        await deleteDoc(doc(db, "studios", STUDIO_DOC, "packages", id));
+        showToast("Paket dihapus.", "info");
+      } catch (err) {
+        showToast("Gagal menghapus paket: " + err.message, "error");
+      }
+    };
+
+    window.usePackageForBooking = (id) => {
+      const p = packages.find((x) => x.id === id);
+      if (!p) return;
+      openBookingModal();
+      const g = normalizeGroup(p.group);
+      const pax = normalizePax(p.pax);
+      document.getElementById("bPackageGroup").value = g;
+      populatePackageDropdown(g);
+      document.getElementById("bPackageSelect").value = p.id;
+      document.getElementById("bPackage").value = `${p.name} (${pax} pax)`;
+      document.getElementById("bPax").value = pax;
+      document.getElementById("bTotal").value = Number(p.price || 0);
+      document.getElementById("bDp").value = Number(p.price || 0);
+      document.getElementById("bStatus").value = "LUNAS";
+    };
+
+    function renderPackages() {
+      const filterEl = document.getElementById("packageGroupFilter");
+      const prevFilter = filterEl.value;
+      const groups = getUniqueGroups();
+      filterEl.innerHTML = `<option value="ALL">Semua Group</option>` +
+        groups.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      if (groups.includes(prevFilter) || prevFilter === "ALL") filterEl.value = prevFilter;
+
+      const q = document.getElementById("packageSearch").value.trim().toLowerCase();
+      const groupFilter = filterEl.value;
+
+      const filtered = packages.filter((p) => {
+        const g = normalizeGroup(p.group);
+        const paxText = `${normalizePax(p.pax)} pax`;
+        const matchGroup = groupFilter === "ALL" || g === groupFilter;
+        const matchQ = !q || [p.name, g, paxText].some((v) => String(v || "").toLowerCase().includes(q));
+        return matchGroup && matchQ;
+      });
+
+      const container = document.getElementById("packagesContainer");
+      if (!filtered.length) {
+        container.innerHTML = `<p class="p-8 text-center text-xs text-zinc-500 bg-zinc-900 border border-zinc-800 rounded-2xl">Belum ada paket yang cocok.</p>`;
+        return;
+      }
+
+      const grouped = {};
+      filtered.forEach((p) => {
+        const g = normalizeGroup(p.group);
+        (grouped[g] ||= []).push(p);
+      });
+
+      container.innerHTML = Object.keys(grouped).sort().map((group) => {
+        const items = grouped[group].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        return `
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-zinc-950/70 border-b border-zinc-800 flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Group: ${escapeHtml(group)}</h3>
+              <span class="text-[11px] text-zinc-500">${items.length} paket</span>
+            </div>
+            <div class="divide-y divide-zinc-800/80">
+              ${items.map((p) => {
+                const pax = normalizePax(p.pax);
+                return `
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-800/30 transition">
+                  <div>
+                    <p class="text-sm font-bold text-white">${escapeHtml(p.name)} <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-amber-300">${pax} pax</span></p>
+                    <p class="text-xs font-semibold text-emerald-400 mt-0.5">${rp(p.price)}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="usePackageForBooking('${p.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-semibold">Pakai di Booking</button>
+                    <button onclick="openPackageModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs">Edit</button>
+                    <button onclick="deletePackage('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-400 text-xs">Hapus</button>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // ==================== BOOKING CRUD ====================
     window.openBookingModal = (id = null) => {
       document.getElementById("bookingForm").reset();
       document.getElementById("bookingId").value = "";
+      document.getElementById("bPax").value = 1;
+      syncBookingPackageSelectors();
       if (id) {
         const b = bookings.find((x) => x.id === id);
         if (!b) return;
@@ -770,6 +1099,7 @@
         document.getElementById("bClientName").value = b.clientName || "";
         document.getElementById("bPhone").value = b.phone || "";
         document.getElementById("bPackage").value = b.packageName || "";
+        document.getElementById("bPax").value = normalizePax(b.pax);
         document.getElementById("bDate").value = b.bookingDate || todayISO();
         document.getElementById("bTime").value = b.bookingTime || "10:00";
         document.getElementById("bTotal").value = b.totalPrice || 0;
@@ -796,6 +1126,7 @@
         clientName: document.getElementById("bClientName").value.trim(),
         phone: document.getElementById("bPhone").value.trim(),
         packageName: document.getElementById("bPackage").value.trim(),
+        pax: normalizePax(document.getElementById("bPax").value),
         bookingDate: document.getElementById("bDate").value,
         bookingTime: document.getElementById("bTime").value,
         totalPrice: total,
@@ -889,6 +1220,7 @@
       const paid = b.status === "LUNAS" ? total : Number(b.dpPaid || 0);
       const remaining = Math.max(0, total - paid);
       const isPaid = b.status === "LUNAS" || remaining === 0;
+      const pax = normalizePax(b.pax);
 
       document.getElementById("invCode").textContent = b.invoiceCode || "INV-" + b.id.slice(0, 6).toUpperCase();
       document.getElementById("invIssued").textContent = "Diterbitkan: " + formatDateID(todayISO());
@@ -897,6 +1229,7 @@
       document.getElementById("invDate").textContent = formatDateID(b.bookingDate);
       document.getElementById("invTime").textContent = `Pukul ${b.bookingTime || "-"} WIB`;
       document.getElementById("invPackage").textContent = b.packageName || "-";
+      document.getElementById("invPax").textContent = `${pax} pax`;
       document.getElementById("invTotal").textContent = rp(total);
       document.getElementById("invTotalSummary").textContent = rp(total);
       document.getElementById("invPaid").textContent = rp(paid);
@@ -911,7 +1244,7 @@
       document.getElementById("invWaBtn").onclick = () => {
         const waNum = normalizePhoneWA(b.phone || STUDIO_WA);
         const msg =
-          `*INVOICE REASTIC STUDIO*\nNo: ${b.invoiceCode || "-"}\nKlien: ${b.clientName}\nPaket: ${b.packageName}\n` +
+          `*INVOICE REASTIC STUDIO*\nNo: ${b.invoiceCode || "-"}\nKlien: ${b.clientName}\nPaket: ${b.packageName}\nPax: ${pax} pax\n` +
           `Jadwal: ${b.bookingDate} pukul ${b.bookingTime} WIB\nTotal: ${rp(total)}\nDibayar: ${rp(paid)}\n` +
           `Sisa: ${rp(remaining)}\nStatus: *${isPaid ? "LUNAS" : "DP"}*\n\nInfo: +62 851-5609-4019`;
         window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank");
@@ -948,7 +1281,7 @@
         ? upcoming.map((b) => `
             <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-zinc-800/40 transition">
               <div>
-                <p class="text-xs font-bold text-white">${escapeHtml(b.clientName)} <span class="text-zinc-500 font-normal">• ${escapeHtml(b.packageName)}</span></p>
+                <p class="text-xs font-bold text-white">${escapeHtml(b.clientName)} <span class="text-zinc-500 font-normal">• ${escapeHtml(b.packageName)} (${normalizePax(b.pax)} pax)</span></p>
                 <p class="text-[11px] text-zinc-400 mt-0.5">${formatDateID(b.bookingDate)} • Pukul ${escapeHtml(b.bookingTime)} WIB</p>
               </div>
               <div class="flex items-center gap-2">
@@ -971,7 +1304,7 @@
         ? filtered.map((b) => `
             <tr class="hover:bg-zinc-800/30 transition">
               <td class="px-4 py-3"><p class="font-bold text-white">${escapeHtml(b.clientName)}</p><p class="text-[11px] text-zinc-500">${escapeHtml(b.invoiceCode || "-")} • ${escapeHtml(b.phone)}</p></td>
-              <td class="px-4 py-3 text-zinc-300">${escapeHtml(b.packageName)}</td>
+              <td class="px-4 py-3 text-zinc-300">${escapeHtml(b.packageName)}<br><span class="text-[11px] text-amber-400">${normalizePax(b.pax)} pax</span></td>
               <td class="px-4 py-3"><p class="text-zinc-200">${escapeHtml(b.bookingDate)}</p><p class="text-[11px] text-zinc-500">${escapeHtml(b.bookingTime)} WIB</p></td>
               <td class="px-4 py-3"><p class="font-semibold text-white">${rp(b.totalPrice)}</p><p class="text-[11px] text-zinc-500">DP: ${rp(b.dpPaid)}</p></td>
               <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${b.status === "LUNAS" ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}">${b.status}</span></td>
@@ -1006,7 +1339,7 @@
                 <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-zinc-800/30 transition">
                   <div class="flex items-start gap-3">
                     <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-white font-mono text-xs font-bold">${escapeHtml(b.bookingTime || "--:--")}</span>
-                    <div><p class="text-xs font-bold text-white">${escapeHtml(b.clientName)}</p><p class="text-[11px] text-zinc-400">${escapeHtml(b.packageName)} • ${escapeHtml(b.phone)}</p></div>
+                    <div><p class="text-xs font-bold text-white">${escapeHtml(b.clientName)}</p><p class="text-[11px] text-zinc-400">${escapeHtml(b.packageName)} • ${normalizePax(b.pax)} pax • ${escapeHtml(b.phone)}</p></div>
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${b.status === "LUNAS" ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}">${b.status}</span>
@@ -1071,11 +1404,11 @@
     }
 
     window.exportInvoicesCSV = () => {
-      const rows = [["Kode Invoice", "Nama Klien", "No HP", "Paket Foto", "Tanggal Booking", "Jam Booking", "Total Harga", "DP Dibayar", "Sisa", "Status"]];
+      const rows = [["Kode Invoice", "Nama Klien", "No HP", "Paket Foto", "Pax", "Tanggal Booking", "Jam Booking", "Total Harga", "DP Dibayar", "Sisa", "Status"]];
       bookings.forEach((b) => {
         const total = Number(b.totalPrice || 0);
         const paid = b.status === "LUNAS" ? total : Number(b.dpPaid || 0);
-        rows.push([b.invoiceCode || "", b.clientName || "", b.phone || "", b.packageName || "", b.bookingDate || "", b.bookingTime || "", total, paid, Math.max(0, total - paid), b.status || "DP"]);
+        rows.push([b.invoiceCode || "", b.clientName || "", b.phone || "", b.packageName || "", normalizePax(b.pax), b.bookingDate || "", b.bookingTime || "", total, paid, Math.max(0, total - paid), b.status || "DP"]);
       });
       downloadCSV(`reastic-invoices-${todayISO()}.csv`, rows);
       showToast("CSV Invoice berhasil diunduh untuk Google Sheets!");
@@ -1085,7 +1418,7 @@
       const rows = [["Tipe", "Tanggal", "Kategori / Paket", "Keterangan", "Nominal"]];
       bookings.forEach((b) => {
         const paid = b.status === "LUNAS" ? Number(b.totalPrice || 0) : Number(b.dpPaid || 0);
-        rows.push(["PEMASUKAN", b.bookingDate || "", b.packageName || "", `${b.clientName} (${b.status})`, paid]);
+        rows.push(["PEMASUKAN", b.bookingDate || "", b.packageName || "", `${b.clientName} (${normalizePax(b.pax)} pax, ${b.status})`, paid]);
       });
       expenses.forEach((e) => rows.push(["PENGELUARAN", e.date || "", e.category || "", e.note || "", Number(e.amount || 0)]));
       downloadCSV(`reastic-keuangan-${todayISO()}.csv`, rows);
