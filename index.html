@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REASTIC STUDIO — Manajemen Studio Foto (Cloud Real-Time)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+    .stamp-lunas {
+      display: inline-block;
+      color: #ef4444;
+      border: 4px solid #ef4444;
+      border-radius: 0.75rem;
+      padding: 0.35rem 1.4rem;
+      font-weight: 900;
+      font-size: 2rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      transform: rotate(-14deg);
+      opacity: 0.92;
+      box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.35), 0 0 24px rgba(239, 68, 68, 0.16);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .tab-content { animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      #appShell, #loginScreen, #configBanner, #toastContainer, .no-print { display: none !important; }
+      #invoiceModal {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      #invoiceCard {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      #invoiceCard .print-dark-text { color: #111827 !important; }
+      #invoiceCard .print-muted-text { color: #4b5563 !important; }
+      #invoiceCard .print-border { border-color: #d1d5db !important; }
+      #invoiceCard .print-bg-light { background: #f3f4f6 !important; }
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-amber-500/30 selection:text-amber-200">
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <div id="configBanner" class="hidden bg-amber-500/15 border-b border-amber-500/40 text-amber-200 px-4 py-2.5 text-xs sm:text-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center gap-2">
+      <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+      <span>Pastikan koleksi Firestore <code class="bg-black/40 px-1.5 py-0.5 rounded">usernames</code> (dengan huruf <strong>s</strong>) dan akun Firebase Auth Email/Password sudah dibuat.</span>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 mb-3">
+          <i data-lucide="camera" class="w-7 h-7 text-zinc-950"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">REASTIC STUDIO</h1>
+        <p class="text-xs text-zinc-400 mt-1">Sistem Manajemen Studio Foto • Cloud Real-Time</p>
+        <p class="text-[11px] text-zinc-500 mt-0.5">WhatsApp: +62 851-5609-4019</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginUsername" class="block text-xs font-medium text-zinc-300 mb-1.5">Username</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="loginUsername" type="text" required autocomplete="username" placeholder="Contoh: admin atau kasir"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-medium text-zinc-300 mb-1.5">Kata Sandi</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+        </div>
+
+        <div id="loginError" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></div>
+
+        <button id="loginSubmitBtn" type="submit"
+          class="w-full bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-zinc-950 font-bold rounded-xl py-2.5 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-amber-500/15">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Masuk ke Dashboard</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-zinc-800/80 text-[11px] text-zinc-500 leading-relaxed">
+        <p class="font-medium text-zinc-400 mb-1">Petunjuk Autentikasi:</p>
+        <p>Login mencocokkan <code class="text-zinc-300">username</code> dari koleksi Firestore <code class="text-amber-400 font-semibold">usernames</code> (pakai <strong>s</strong>) ke akun Firebase Auth Email/Password.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+            <i data-lucide="camera" class="w-5 h-5 text-zinc-950"></i>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">REASTIC STUDIO</h1>
+            <p class="text-[11px] text-zinc-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+              <span>Real-Time Cloud</span>
+              <span class="text-zinc-700">•</span>
+              <span>+62 851-5609-4019</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="text-right hidden sm:block">
+            <p id="activeUserLabel" class="text-xs font-semibold text-white">admin</p>
+            <p id="activeRoleLabel" class="text-[10px] text-amber-400 uppercase tracking-wider">ADMIN</p>
+          </div>
+          <button id="logoutBtn" type="button"
+            class="bg-zinc-900 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/40 border border-zinc-800 text-zinc-300 rounded-xl px-3 py-2 text-xs font-medium transition flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto pb-2 no-scrollbar">
+        <button data-tab="dashboard" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-amber-500 text-zinc-950">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
+        </button>
+        <button data-tab="clients" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i> Data Klien & Booking
+        </button>
+        <button data-tab="calendar" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Kalender Booking
+        </button>
+        <button data-tab="finance" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900">
+          <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Keuangan
+        </button>
+        <button data-tab="sheets" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Google Sheets & Invoice
+        </button>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white">Ringkasan Studio</h2>
+            <p class="text-xs text-zinc-400">Statistik real-time dari Cloud Firestore (otomatis sinkron di semua perangkat).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openBookingModal()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Booking
+            </button>
+            <button onclick="openExpenseModal()" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="receipt" class="w-4 h-4"></i> Catat Pengeluaran
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400 flex items-center justify-between"><span>Total Booking</span><i data-lucide="camera" class="w-4 h-4 text-amber-400"></i></p>
+            <p id="kpiTotalBooking" class="text-2xl font-extrabold text-white mt-2">0</p>
+            <p id="kpiBookingStatus" class="text-[11px] text-zinc-500 mt-1">0 Lunas • 0 DP</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400 flex items-center justify-between"><span>Pendapatan Masuk</span><i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400"></i></p>
+            <p id="kpiIncome" class="text-xl font-extrabold text-emerald-400 mt-2">Rp 0</p>
+            <p class="text-[11px] text-zinc-500 mt-1">DP + Pelunasan diterima</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400 flex items-center justify-between"><span>Sisa Piutang DP</span><i data-lucide="clock" class="w-4 h-4 text-amber-400"></i></p>
+            <p id="kpiReceivable" class="text-xl font-extrabold text-amber-400 mt-2">Rp 0</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Menunggu pelunasan</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400 flex items-center justify-between"><span>Total Pengeluaran</span><i data-lucide="arrow-up-right" class="w-4 h-4 text-red-400"></i></p>
+            <p id="kpiExpense" class="text-xl font-extrabold text-red-400 mt-2">Rp 0</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Operasional studio</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:col-span-2 lg:col-span-1">
+            <p class="text-xs text-zinc-400 flex items-center justify-between"><span>Laba Bersih</span><i data-lucide="trending-up" class="w-4 h-4 text-sky-400"></i></p>
+            <p id="kpiNetProfit" class="text-xl font-extrabold text-sky-400 mt-2">Rp 0</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Pemasukan − Pengeluaran</p>
+          </div>
+        </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4 text-amber-400"></i> Jadwal Booking Mendatang</h3>
+            <button onclick="switchTab('calendar')" class="text-xs text-amber-400 hover:underline">Lihat semua →</button>
+          </div>
+          <div id="upcomingList" class="divide-y divide-zinc-800/80">
+            <p class="p-6 text-center text-xs text-zinc-500">Memuat jadwal...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DATA KLIEN & BOOKING -->
+      <section id="tab-clients" class="tab-content hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white">Data Klien & Booking</h2>
+            <p class="text-xs text-zinc-400">Kelola data klien, paket foto, jadwal, DP/Lunas, dan cetak invoice otomatis.</p>
+          </div>
+          <button onclick="openBookingModal()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i> Booking Baru
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="clientSearch" type="text" placeholder="Cari nama klien, nomor HP, paket, atau kode invoice..."
+              class="w-full bg-zinc-900 border border-zinc-800 focus:border-amber-500 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-zinc-500 outline-none" />
+          </div>
+          <select id="clientStatusFilter" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-zinc-200 outline-none">
+            <option value="ALL">Semua Status</option>
+            <option value="DP">Belum Lunas (DP)</option>
+            <option value="LUNAS">Lunas</option>
+          </select>
+        </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-zinc-800 bg-zinc-950/60 text-[11px] uppercase tracking-wider text-zinc-400">
+                  <th class="px-4 py-3">Invoice / Klien</th>
+                  <th class="px-4 py-3">Paket Foto</th>
+                  <th class="px-4 py-3">Tanggal & Jam</th>
+                  <th class="px-4 py-3">Total / DP</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="clientsTableBody" class="divide-y divide-zinc-800/80 text-xs">
+                <tr><td colspan="6" class="p-8 text-center text-zinc-500">Belum ada data booking.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KALENDER BOOKING -->
+      <section id="tab-calendar" class="tab-content hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white">Kalender Booking</h2>
+            <p class="text-xs text-zinc-400">Dikelompokkan per tanggal dan diurutkan otomatis sesuai jam sesi foto.</p>
+          </div>
+          <button onclick="openBookingModal()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal
+          </button>
+        </div>
+        <div id="calendarContainer" class="space-y-4">
+          <p class="p-8 text-center text-xs text-zinc-500 bg-zinc-900 border border-zinc-800 rounded-2xl">Belum ada jadwal booking.</p>
+        </div>
+      </section>
+
+      <!-- TAB 4: KEUANGAN -->
+      <section id="tab-finance" class="tab-content hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white">Laporan Keuangan</h2>
+            <p class="text-xs text-zinc-400">Pemasukan otomatis dari klien & catatan pengeluaran operasional studio.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-zinc-900 border border-zinc-800 rounded-xl p-1">
+              <button data-period="week" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950 transition">Per Minggu</button>
+              <button data-period="month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">Per Bulan</button>
+            </div>
+            <button onclick="openExpenseModal()" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Pengeluaran
+            </button>
+            <button onclick="exportFinanceCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Pemasukan (<span class="period-label">Minggu Ini</span>)</p>
+            <p id="finIncome" class="text-2xl font-extrabold text-emerald-400 mt-1">Rp 0</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Pengeluaran (<span class="period-label">Minggu Ini</span>)</p>
+            <p id="finExpense" class="text-2xl font-extrabold text-red-400 mt-1">Rp 0</p>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Laba Bersih (<span class="period-label">Minggu Ini</span>)</p>
+            <p id="finNet" class="text-2xl font-extrabold text-sky-400 mt-1">Rp 0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
+            <h3 class="text-sm font-bold text-white mb-4">Rincian per Kategori</h3>
+            <div id="categoryBreakdown" class="space-y-3 text-xs"></div>
+          </div>
+
+          <div class="lg:col-span-2 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-zinc-800">
+              <h3 class="text-sm font-bold text-white">Daftar Pengeluaran (<span class="period-label">Minggu Ini</span>)</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-zinc-800 bg-zinc-950/60 text-[11px] uppercase tracking-wider text-zinc-400">
+                    <th class="px-4 py-3">Tanggal</th>
+                    <th class="px-4 py-3">Kategori</th>
+                    <th class="px-4 py-3">Catatan</th>
+                    <th class="px-4 py-3 text-right">Nominal</th>
+                    <th class="px-4 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTableBody" class="divide-y divide-zinc-800/80 text-xs">
+                  <tr><td colspan="5" class="p-6 text-center text-zinc-500">Belum ada pengeluaran pada periode ini.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: GOOGLE SHEETS & INVOICE -->
+      <section id="tab-sheets" class="tab-content hidden space-y-5">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i>
+                Cek Invoice di Google Sheets
+              </h2>
+              <p class="text-xs text-zinc-400 mt-1">Export seluruh data invoice & booking dalam format CSV untuk diimpor ke Google Sheets.</p>
+            </div>
+            <button onclick="exportInvoicesCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 self-start sm:self-auto transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Download CSV Invoice
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: BOOKING ==================== -->
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="bookingModalTitle" class="text-base font-bold text-white">Tambah Booking Baru</h3>
+        <button onclick="closeBookingModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="bookingForm" class="space-y-3.5 text-xs">
+        <input type="hidden" id="bookingId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-zinc-400 mb-1">Nama Klien *</label>
+            <input id="bClientName" type="text" required placeholder="Contoh: Rina Sari" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Nomor HP / WhatsApp *</label>
+            <input id="bPhone" type="tel" required placeholder="081234567890" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Menu / Paket Foto *</label>
+          <input id="bPackage" type="text" required placeholder="Contoh: Self Photo Studio" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-zinc-400 mb-1">Tanggal Booking *</label>
+            <input id="bDate" type="date" required class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Jam Booking *</label>
+            <input id="bTime" type="time" required class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-zinc-400 mb-1">Total Harga (Rp) *</label>
+            <input id="bTotal" type="number" min="0" required placeholder="350000" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Nominal DP / Dibayar (Rp) *</label>
+            <input id="bDp" type="number" min="0" required placeholder="150000" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Status Pembayaran</label>
+          <select id="bStatus" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none">
+            <option value="DP">DP (Belum Lunas)</option>
+            <option value="LUNAS">LUNAS</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-zinc-800">
+          <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold">Simpan Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PENGELUARAN ==================== -->
+  <div id="expenseModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Catat Pengeluaran</h3>
+        <button onclick="closeExpenseModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="expenseForm" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block text-zinc-400 mb-1">Kategori *</label>
+          <select id="eCategory" required class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none">
+            <option value="Kertas">Kertas Foto</option>
+            <option value="Tinta">Tinta Printer</option>
+            <option value="Token">Token Listrik</option>
+            <option value="Dekor">Dekorasi & Properti</option>
+            <option value="Gaji Karyawan">Gaji Karyawan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Nominal (Rp) *</label>
+          <input id="eAmount" type="number" min="0" required placeholder="100000" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Tanggal *</label>
+          <input id="eDate" type="date" required class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Catatan</label>
+          <input id="eNote" type="text" placeholder="Contoh: Beli kertas glossy 2 pack" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-zinc-800">
+          <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold">Simpan Pengeluaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INVOICE ==================== -->
+  <div id="invoiceModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="invoiceCard" class="relative bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-xl p-6 sm:p-8 shadow-2xl overflow-hidden">
+      <div id="invStamp" class="hidden absolute top-24 right-8 sm:right-12 z-10">
+        <span class="stamp-lunas">LUNAS</span>
+      </div>
+      <button onclick="closeInvoiceModal()" class="no-print absolute top-4 right-4 text-zinc-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-start justify-between border-b border-zinc-800 print-border pb-4">
+        <div>
+          <h2 class="text-xl font-black tracking-tight text-white print-dark-text">REASTIC STUDIO</h2>
+          <p class="text-xs text-zinc-400 print-muted-text mt-0.5">WhatsApp Studio: +62 851-5609-4019</p>
+        </div>
+        <div class="text-right pr-6 sm:pr-0">
+          <p class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">INVOICE</p>
+          <p id="invCode" class="text-sm font-mono font-bold text-white print-dark-text mt-0.5">INV-000000</p>
+          <p id="invIssued" class="text-[11px] text-zinc-500 print-muted-text">-</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 py-4 text-xs border-b border-zinc-800 print-border">
+        <div>
+          <p class="text-zinc-500 print-muted-text mb-1">Kepada Klien:</p>
+          <p id="invClient" class="font-bold text-sm text-white print-dark-text">-</p>
+          <p id="invPhone" class="text-zinc-400 print-muted-text">-</p>
+        </div>
+        <div class="text-right">
+          <p class="text-zinc-500 print-muted-text mb-1">Jadwal Sesi Foto:</p>
+          <p id="invDate" class="font-bold text-white print-dark-text">-</p>
+          <p id="invTime" class="text-zinc-400 print-muted-text">-</p>
+        </div>
+      </div>
+
+      <div class="py-4">
+        <div class="bg-zinc-950 print-bg-light rounded-xl p-4 flex items-center justify-between text-xs">
+          <div>
+            <p class="text-zinc-500 print-muted-text text-[11px]">Paket / Menu Foto</p>
+            <p id="invPackage" class="font-bold text-sm text-white print-dark-text mt-0.5">-</p>
+          </div>
+          <p id="invTotal" class="font-extrabold text-sm text-white print-dark-text">Rp 0</p>
+        </div>
+      </div>
+
+      <div class="space-y-2 text-xs border-t border-zinc-800 print-border pt-4">
+        <div class="flex justify-between"><span class="text-zinc-400 print-muted-text">Total Harga</span><span id="invTotalSummary" class="font-semibold text-white print-dark-text">Rp 0</span></div>
+        <div class="flex justify-between"><span class="text-zinc-400 print-muted-text">Telah Dibayar (DP / Lunas)</span><span id="invPaid" class="font-semibold text-emerald-400 print-dark-text">Rp 0</span></div>
+        <div class="flex justify-between text-sm font-extrabold pt-2 border-t border-zinc-800 print-border"><span class="text-white print-dark-text">Sisa Tagihan</span><span id="invRemaining" class="text-amber-400 print-dark-text">Rp 0</span></div>
+      </div>
+
+      <div class="no-print mt-6 pt-4 border-t border-zinc-800 flex flex-wrap gap-2 justify-between items-center">
+        <button id="invMarkPaidBtn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Konfirmasi Telah Lunas
+        </button>
+        <div class="flex flex-wrap gap-2">
+          <button id="invWaBtn" type="button" class="bg-green-600 hover:bg-green-500 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> Kirim WA
+          </button>
+          <button onclick="window.print()" type="button" class="bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-analytics.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAg7WYJPcX7BVYWwG8TsolQ7ZOx5yQVeT0",
+      authDomain: "reasticstudio-87ce5.firebaseapp.com",
+      projectId: "reasticstudio-87ce5",
+      storageBucket: "reasticstudio-87ce5.firebasestorage.app",
+      messagingSenderId: "862956965195",
+      appId: "1:862956965195:web:7243507fc70a6fbc956cce",
+      measurementId: "G-H4MHSVMX2J"
+    };
+
+    const STUDIO_WA = "6285156094019";
+    const STUDIO_DOC = "reastic";
+    const EXPENSE_CATEGORIES = ["Kertas", "Tinta", "Token", "Dekor", "Gaji Karyawan"];
+
+    const app = initializeApp(firebaseConfig);
+    try { if (typeof window !== "undefined") getAnalytics(app); } catch (_) {}
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let bookings = [];
+    let expenses = [];
+    let currentPeriod = "week";
+    let activeInvoiceId = null;
+    let unsubBookings = null;
+    let unsubExpenses = null;
+
+    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const showToast = (msg, type = "success") => {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const color =
+        type === "error"
+          ? "bg-red-950/95 border-red-500/50 text-red-200"
+          : type === "info"
+          ? "bg-zinc-900/95 border-amber-500/50 text-amber-200"
+          : "bg-emerald-950/95 border-emerald-500/50 text-emerald-200";
+      el.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs font-medium shadow-xl transition ${color}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    };
+
+    const escapeHtml = (str = "") =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const formatDateID = (iso) => {
+      if (!iso) return "-";
+      const [y, m, d] = iso.split("-");
+      return new Date(Number(y), Number(m) - 1, Number(d)).toLocaleDateString("id-ID", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+    };
+
+    const normalizePhoneWA = (phone) => {
+      let digits = String(phone || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      if (!digits.startsWith("62")) digits = "62" + digits;
+      return digits;
+    };
+
+    async function loginWithUsername(username, password) {
+      const cleanUsername = username.trim().toLowerCase();
+      const userMapSnap = await getDoc(doc(db, "usernames", cleanUsername));
+      if (!userMapSnap.exists()) {
+        throw new Error(`Username "${cleanUsername}" tidak ditemukan di koleksi Firestore "usernames".`);
+      }
+      const { email, role } = userMapSnap.data();
+      if (!email) {
+        throw new Error(`Dokumen "${cleanUsername}" di koleksi "usernames" belum memiliki field email.`);
+      }
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      localStorage.setItem("reastic_username", cleanUsername);
+      localStorage.setItem("reastic_role", role || "staff");
+      return cred.user;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginSubmitBtn");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerHTML = `<span>Memverifikasi...</span>`;
+
+      try {
+        await loginWithUsername(
+          document.getElementById("loginUsername").value,
+          document.getElementById("loginPassword").value
+        );
+        showToast("Login berhasil! Sinkronisasi data aktif.");
+      } catch (err) {
+        errBox.textContent = err.message || "Gagal login. Periksa username & kata sandi.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Dashboard</span>`;
+        lucide.createIcons();
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (unsubBookings) unsubBookings();
+      if (unsubExpenses) unsubExpenses();
+      await signOut(auth);
+      localStorage.removeItem("reastic_username");
+      localStorage.removeItem("reastic_role");
+      showToast("Anda telah keluar.", "info");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      const loginScreen = document.getElementById("loginScreen");
+      const appShell = document.getElementById("appShell");
+
+      if (!user) {
+        if (unsubBookings) unsubBookings();
+        if (unsubExpenses) unsubExpenses();
+        loginScreen.classList.remove("hidden");
+        appShell.classList.add("hidden");
+        return;
+      }
+
+      loginScreen.classList.add("hidden");
+      appShell.classList.remove("hidden");
+      document.getElementById("activeUserLabel").textContent = localStorage.getItem("reastic_username") || user.email.split("@")[0];
+      document.getElementById("activeRoleLabel").textContent = (localStorage.getItem("reastic_role") || "staff").toUpperCase();
+      attachRealtimeListeners();
+    });
+
+    function attachRealtimeListeners() {
+      if (unsubBookings) unsubBookings();
+      if (unsubExpenses) unsubExpenses();
+
+      unsubBookings = onSnapshot(
+        query(collection(db, "studios", STUDIO_DOC, "bookings"), orderBy("bookingDate", "asc")),
+        (snap) => { bookings = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderAll(); },
+        (err) => showToast("Error sync booking: " + err.message, "error")
+      );
+
+      unsubExpenses = onSnapshot(
+        query(collection(db, "studios", STUDIO_DOC, "expenses"), orderBy("date", "desc")),
+        (snap) => { expenses = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderAll(); },
+        (err) => showToast("Error sync pengeluaran: " + err.message, "error")
+      );
+    }
+
+    window.switchTab = (tabName) => {
+      document.querySelectorAll(".tab-content").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-amber-500 text-zinc-950"
+          : "nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900";
+      });
+      lucide.createIcons();
+    };
+    document.querySelectorAll(".nav-tab").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    document.querySelectorAll(".period-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentPeriod = btn.dataset.period;
+        document.querySelectorAll(".period-btn").forEach((b) => {
+          b.className = b.dataset.period === currentPeriod
+            ? "period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950 transition"
+            : "period-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition";
+        });
+        document.querySelectorAll(".period-label").forEach((el) => {
+          el.textContent = currentPeriod === "week" ? "Minggu Ini" : "Bulan Ini";
+        });
+        renderFinance();
+      });
+    });
+
+    document.getElementById("clientSearch").addEventListener("input", renderClientsTable);
+    document.getElementById("clientStatusFilter").addEventListener("change", renderClientsTable);
+
+    window.openBookingModal = (id = null) => {
+      document.getElementById("bookingForm").reset();
+      document.getElementById("bookingId").value = "";
+      if (id) {
+        const b = bookings.find((x) => x.id === id);
+        if (!b) return;
+        document.getElementById("bookingModalTitle").textContent = "Edit Booking";
+        document.getElementById("bookingId").value = b.id;
+        document.getElementById("bClientName").value = b.clientName || "";
+        document.getElementById("bPhone").value = b.phone || "";
+        document.getElementById("bPackage").value = b.packageName || "";
+        document.getElementById("bDate").value = b.bookingDate || todayISO();
+        document.getElementById("bTime").value = b.bookingTime || "10:00";
+        document.getElementById("bTotal").value = b.totalPrice || 0;
+        document.getElementById("bDp").value = b.dpPaid || 0;
+        document.getElementById("bStatus").value = b.status || "DP";
+      } else {
+        document.getElementById("bookingModalTitle").textContent = "Tambah Booking Baru";
+        document.getElementById("bDate").value = todayISO();
+        document.getElementById("bTime").value = "10:00";
+      }
+      document.getElementById("bookingModal").classList.remove("hidden");
+    };
+    window.closeBookingModal = () => document.getElementById("bookingModal").classList.add("hidden");
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("bookingId").value;
+      const total = Number(document.getElementById("bTotal").value || 0);
+      let dp = Number(document.getElementById("bDp").value || 0);
+      let status = document.getElementById("bStatus").value;
+      if (status === "LUNAS" || dp >= total) { status = "LUNAS"; dp = total; }
+
+      const payload = {
+        clientName: document.getElementById("bClientName").value.trim(),
+        phone: document.getElementById("bPhone").value.trim(),
+        packageName: document.getElementById("bPackage").value.trim(),
+        bookingDate: document.getElementById("bDate").value,
+        bookingTime: document.getElementById("bTime").value,
+        totalPrice: total,
+        dpPaid: dp,
+        status
+      };
+
+      try {
+        if (id) {
+          await updateDoc(doc(db, "studios", STUDIO_DOC, "bookings", id), payload);
+          showToast("Booking berhasil diperbarui.");
+        } else {
+          await addDoc(collection(db, "studios", STUDIO_DOC, "bookings"), {
+            ...payload,
+            invoiceCode: `INV-${Date.now().toString().slice(-6)}`,
+            createdAt: serverTimestamp()
+          });
+          showToast("Booking baru berhasil disimpan!");
+        }
+        closeBookingModal();
+      } catch (err) {
+        showToast("Gagal menyimpan booking: " + err.message, "error");
+      }
+    });
+
+    window.quickMarkPaid = async (id) => {
+      const b = bookings.find((x) => x.id === id);
+      if (!b) return;
+      try {
+        await updateDoc(doc(db, "studios", STUDIO_DOC, "bookings", id), {
+          status: "LUNAS",
+          dpPaid: Number(b.totalPrice || 0),
+          paidAt: serverTimestamp()
+        });
+        showToast(`Invoice ${b.invoiceCode || ""} ditandai LUNAS!`);
+        if (activeInvoiceId === id) openInvoiceModal(id);
+      } catch (err) {
+        showToast("Gagal update status lunas: " + err.message, "error");
+      }
+    };
+
+    window.deleteBooking = async (id) => {
+      if (!confirm("Hapus data booking ini secara permanen?")) return;
+      try {
+        await deleteDoc(doc(db, "studios", STUDIO_DOC, "bookings", id));
+        showToast("Booking berhasil dihapus.", "info");
+      } catch (err) {
+        showToast("Gagal menghapus: " + err.message, "error");
+      }
+    };
+
+    window.openExpenseModal = () => {
+      document.getElementById("expenseForm").reset();
+      document.getElementById("eDate").value = todayISO();
+      document.getElementById("expenseModal").classList.remove("hidden");
+    };
+    window.closeExpenseModal = () => document.getElementById("expenseModal").classList.add("hidden");
+
+    document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, "studios", STUDIO_DOC, "expenses"), {
+          category: document.getElementById("eCategory").value,
+          amount: Number(document.getElementById("eAmount").value || 0),
+          date: document.getElementById("eDate").value,
+          note: document.getElementById("eNote").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        showToast("Pengeluaran berhasil dicatat.");
+        closeExpenseModal();
+      } catch (err) {
+        showToast("Gagal mencatat pengeluaran: " + err.message, "error");
+      }
+    });
+
+    window.deleteExpense = async (id) => {
+      if (!confirm("Hapus catatan pengeluaran ini?")) return;
+      try {
+        await deleteDoc(doc(db, "studios", STUDIO_DOC, "expenses", id));
+        showToast("Pengeluaran dihapus.", "info");
+      } catch (err) {
+        showToast("Gagal menghapus: " + err.message, "error");
+      }
+    };
+
+    window.openInvoiceModal = (id) => {
+      const b = bookings.find((x) => x.id === id);
+      if (!b) return;
+      activeInvoiceId = id;
+      const total = Number(b.totalPrice || 0);
+      const paid = b.status === "LUNAS" ? total : Number(b.dpPaid || 0);
+      const remaining = Math.max(0, total - paid);
+      const isPaid = b.status === "LUNAS" || remaining === 0;
+
+      document.getElementById("invCode").textContent = b.invoiceCode || "INV-" + b.id.slice(0, 6).toUpperCase();
+      document.getElementById("invIssued").textContent = "Diterbitkan: " + formatDateID(todayISO());
+      document.getElementById("invClient").textContent = b.clientName || "-";
+      document.getElementById("invPhone").textContent = b.phone || "-";
+      document.getElementById("invDate").textContent = formatDateID(b.bookingDate);
+      document.getElementById("invTime").textContent = `Pukul ${b.bookingTime || "-"} WIB`;
+      document.getElementById("invPackage").textContent = b.packageName || "-";
+      document.getElementById("invTotal").textContent = rp(total);
+      document.getElementById("invTotalSummary").textContent = rp(total);
+      document.getElementById("invPaid").textContent = rp(paid);
+      document.getElementById("invRemaining").textContent = rp(remaining);
+
+      const stamp = document.getElementById("invStamp");
+      const markBtn = document.getElementById("invMarkPaidBtn");
+      stamp.classList.toggle("hidden", !isPaid);
+      markBtn.classList.toggle("hidden", isPaid);
+      if (!isPaid) markBtn.onclick = () => quickMarkPaid(b.id);
+
+      document.getElementById("invWaBtn").onclick = () => {
+        const waNum = normalizePhoneWA(b.phone || STUDIO_WA);
+        const msg =
+          `*INVOICE REASTIC STUDIO*\nNo: ${b.invoiceCode || "-"}\nKlien: ${b.clientName}\nPaket: ${b.packageName}\n` +
+          `Jadwal: ${b.bookingDate} pukul ${b.bookingTime} WIB\nTotal: ${rp(total)}\nDibayar: ${rp(paid)}\n` +
+          `Sisa: ${rp(remaining)}\nStatus: *${isPaid ? "LUNAS" : "DP"}*\n\nInfo: +62 851-5609-4019`;
+        window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank");
+      };
+
+      document.getElementById("invoiceModal").classList.remove("hidden");
+      lucide.createIcons();
+    };
+    window.closeInvoiceModal = () => { document.getElementById("invoiceModal").classList.add("hidden"); activeInvoiceId = null; };
+
+    function renderAll() { renderDashboard(); renderClientsTable(); renderCalendar(); renderFinance(); lucide.createIcons(); }
+
+    function renderDashboard() {
+      const lunasCount = bookings.filter((b) => b.status === "LUNAS").length;
+      const dpCount = bookings.length - lunasCount;
+      const income = bookings.reduce((s, b) => s + Number(b.status === "LUNAS" ? b.totalPrice : b.dpPaid || 0), 0);
+      const receivable = bookings.reduce((s, b) => s + Math.max(0, Number(b.totalPrice || 0) - Number(b.status === "LUNAS" ? b.totalPrice : b.dpPaid || 0)), 0);
+      const expense = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      document.getElementById("kpiTotalBooking").textContent = bookings.length;
+      document.getElementById("kpiBookingStatus").textContent = `${lunasCount} Lunas • ${dpCount} DP`;
+      document.getElementById("kpiIncome").textContent = rp(income);
+      document.getElementById("kpiReceivable").textContent = rp(receivable);
+      document.getElementById("kpiExpense").textContent = rp(expense);
+      document.getElementById("kpiNetProfit").textContent = rp(income - expense);
+
+      const upcoming = [...bookings]
+        .filter((b) => (b.bookingDate || "") >= todayISO())
+        .sort((a, b) => `${a.bookingDate} ${a.bookingTime}`.localeCompare(`${b.bookingDate} ${b.bookingTime}`))
+        .slice(0, 5);
+
+      const list = document.getElementById("upcomingList");
+      list.innerHTML = upcoming.length
+        ? upcoming.map((b) => `
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-zinc-800/40 transition">
+              <div>
+                <p class="text-xs font-bold text-white">${escapeHtml(b.clientName)} <span class="text-zinc-500 font-normal">• ${escapeHtml(b.packageName)}</span></p>
+                <p class="text-[11px] text-zinc-400 mt-0.5">${formatDateID(b.bookingDate)} • Pukul ${escapeHtml(b.bookingTime)} WIB</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${b.status === "LUNAS" ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}">${b.status}</span>
+                <button onclick="openInvoiceModal('${b.id}')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-white px-3 py-1 rounded-lg">Invoice</button>
+              </div>
+            </div>`).join("")
+        : `<p class="p-6 text-center text-xs text-zinc-500">Belum ada jadwal mendatang.</p>`;
+    }
+
+    function renderClientsTable() {
+      const q = document.getElementById("clientSearch").value.trim().toLowerCase();
+      const filter = document.getElementById("clientStatusFilter").value;
+      const filtered = bookings.filter((b) => {
+        const matchQ = !q || [b.clientName, b.phone, b.packageName, b.invoiceCode].some((v) => String(v || "").toLowerCase().includes(q));
+        return matchQ && (filter === "ALL" || b.status === filter);
+      });
+      const tbody = document.getElementById("clientsTableBody");
+      tbody.innerHTML = filtered.length
+        ? filtered.map((b) => `
+            <tr class="hover:bg-zinc-800/30 transition">
+              <td class="px-4 py-3"><p class="font-bold text-white">${escapeHtml(b.clientName)}</p><p class="text-[11px] text-zinc-500">${escapeHtml(b.invoiceCode || "-")} • ${escapeHtml(b.phone)}</p></td>
+              <td class="px-4 py-3 text-zinc-300">${escapeHtml(b.packageName)}</td>
+              <td class="px-4 py-3"><p class="text-zinc-200">${escapeHtml(b.bookingDate)}</p><p class="text-[11px] text-zinc-500">${escapeHtml(b.bookingTime)} WIB</p></td>
+              <td class="px-4 py-3"><p class="font-semibold text-white">${rp(b.totalPrice)}</p><p class="text-[11px] text-zinc-500">DP: ${rp(b.dpPaid)}</p></td>
+              <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${b.status === "LUNAS" ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}">${b.status}</span></td>
+              <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                <button onclick="openInvoiceModal('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100">Invoice</button>
+                ${b.status !== "LUNAS" ? `<button onclick="quickMarkPaid('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 font-semibold">Lunas</button>` : ""}
+                <button onclick="openBookingModal('${b.id}')" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300"><i data-lucide="pencil" class="w-3.5 h-3.5 inline"></i></button>
+                <button onclick="deleteBooking('${b.id}')" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>
+              </td>
+            </tr>`).join("")
+        : `<tr><td colspan="6" class="p-8 text-center text-zinc-500">Tidak ada data klien ditemukan.</td></tr>`;
+    }
+
+    function renderCalendar() {
+      const container = document.getElementById("calendarContainer");
+      if (!bookings.length) {
+        container.innerHTML = `<p class="p-8 text-center text-xs text-zinc-500 bg-zinc-900 border border-zinc-800 rounded-2xl">Belum ada jadwal booking.</p>`;
+        return;
+      }
+      const grouped = {};
+      bookings.forEach((b) => { const d = b.bookingDate || "Tanpa Tanggal"; (grouped[d] ||= []).push(b); });
+      container.innerHTML = Object.keys(grouped).sort().map((date) => {
+        const items = grouped[date].sort((a, b) => (a.bookingTime || "").localeCompare(b.bookingTime || ""));
+        return `
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-zinc-950/70 border-b border-zinc-800 flex items-center justify-between">
+              <h3 class="text-xs font-bold text-amber-400">${date === "Tanpa Tanggal" ? date : formatDateID(date)}</h3>
+              <span class="text-[11px] text-zinc-500">${items.length} sesi</span>
+            </div>
+            <div class="divide-y divide-zinc-800/80">
+              ${items.map((b) => `
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-zinc-800/30 transition">
+                  <div class="flex items-start gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-white font-mono text-xs font-bold">${escapeHtml(b.bookingTime || "--:--")}</span>
+                    <div><p class="text-xs font-bold text-white">${escapeHtml(b.clientName)}</p><p class="text-[11px] text-zinc-400">${escapeHtml(b.packageName)} • ${escapeHtml(b.phone)}</p></div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${b.status === "LUNAS" ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}">${b.status}</span>
+                    <button onclick="openInvoiceModal('${b.id}')" class="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-white">Invoice</button>
+                  </div>
+                </div>`).join("")}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function isInCurrentPeriod(dateStr) {
+      if (!dateStr) return false;
+      const now = new Date();
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const target = new Date(y, m - 1, d);
+      if (currentPeriod === "month") return target.getFullYear() === now.getFullYear() && target.getMonth() === now.getMonth();
+      const startOfWeek = new Date(now);
+      const day = now.getDay() || 7;
+      startOfWeek.setDate(now.getDate() - day + 1); startOfWeek.setHours(0, 0, 0, 0);
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6); endOfWeek.setHours(23, 59, 59, 999);
+      return target >= startOfWeek && target <= endOfWeek;
+    }
+
+    function renderFinance() {
+      const pBookings = bookings.filter((b) => isInCurrentPeriod(b.bookingDate));
+      const pExpenses = expenses.filter((e) => isInCurrentPeriod(e.date));
+      const inc = pBookings.reduce((s, b) => s + Number(b.status === "LUNAS" ? b.totalPrice : b.dpPaid || 0), 0);
+      const exp = pExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      document.getElementById("finIncome").textContent = rp(inc);
+      document.getElementById("finExpense").textContent = rp(exp);
+      document.getElementById("finNet").textContent = rp(inc - exp);
+
+      document.getElementById("categoryBreakdown").innerHTML = EXPENSE_CATEGORIES.map((cat) => {
+        const sum = pExpenses.filter((e) => e.category === cat).reduce((s, e) => s + Number(e.amount || 0), 0);
+        const pct = exp > 0 ? Math.round((sum / exp) * 100) : 0;
+        return `<div><div class="flex justify-between mb-1"><span class="text-zinc-300 font-medium">${cat}</span><span class="text-zinc-400">${rp(sum)} (${pct}%)</span></div><div class="w-full h-2 bg-zinc-950 rounded-full overflow-hidden"><div class="h-full bg-red-500 rounded-full" style="width:${pct}%"></div></div></div>`;
+      }).join("");
+
+      const tbody = document.getElementById("expensesTableBody");
+      tbody.innerHTML = pExpenses.length
+        ? pExpenses.map((e) => `
+            <tr class="hover:bg-zinc-800/30 transition">
+              <td class="px-4 py-3 text-zinc-300">${escapeHtml(e.date)}</td>
+              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-200">${escapeHtml(e.category)}</span></td>
+              <td class="px-4 py-3 text-zinc-400">${escapeHtml(e.note || "-")}</td>
+              <td class="px-4 py-3 text-right font-semibold text-red-400">${rp(e.amount)}</td>
+              <td class="px-4 py-3 text-right"><button onclick="deleteExpense('${e.id}')" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button></td>
+            </tr>`).join("")
+        : `<tr><td colspan="5" class="p-6 text-center text-zinc-500">Belum ada pengeluaran pada periode ini.</td></tr>`;
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.exportInvoicesCSV = () => {
+      const rows = [["Kode Invoice", "Nama Klien", "No HP", "Paket Foto", "Tanggal Booking", "Jam Booking", "Total Harga", "DP Dibayar", "Sisa", "Status"]];
+      bookings.forEach((b) => {
+        const total = Number(b.totalPrice || 0);
+        const paid = b.status === "LUNAS" ? total : Number(b.dpPaid || 0);
+        rows.push([b.invoiceCode || "", b.clientName || "", b.phone || "", b.packageName || "", b.bookingDate || "", b.bookingTime || "", total, paid, Math.max(0, total - paid), b.status || "DP"]);
+      });
+      downloadCSV(`reastic-invoices-${todayISO()}.csv`, rows);
+      showToast("CSV Invoice berhasil diunduh untuk Google Sheets!");
+    };
+
+    window.exportFinanceCSV = () => {
+      const rows = [["Tipe", "Tanggal", "Kategori / Paket", "Keterangan", "Nominal"]];
+      bookings.forEach((b) => {
+        const paid = b.status === "LUNAS" ? Number(b.totalPrice || 0) : Number(b.dpPaid || 0);
+        rows.push(["PEMASUKAN", b.bookingDate || "", b.packageName || "", `${b.clientName} (${b.status})`, paid]);
+      });
+      expenses.forEach((e) => rows.push(["PENGELUARAN", e.date || "", e.category || "", e.note || "", Number(e.amount || 0)]));
+      downloadCSV(`reastic-keuangan-${todayISO()}.csv`, rows);
+      showToast("CSV Laporan Keuangan berhasil diunduh!");
+    };
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>
