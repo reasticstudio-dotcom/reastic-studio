@@ -74,6 +74,7 @@
       #invoiceCard .print-muted-text { color: #4b5563 !important; }
       #invoiceCard .print-border { border-color: #d1d5db !important; }
       #invoiceCard .print-bg-light { background: #f3f4f6 !important; }
+      #invoiceLogoImg { filter: none !important; }
     }
   </style>
 </head>
@@ -92,8 +93,9 @@
   <section id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 mb-3">
-          <i data-lucide="camera" class="w-7 h-7 text-zinc-950"></i>
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-600/20 border border-amber-500/30 flex items-center justify-center shadow-lg shadow-amber-500/10 mb-3 overflow-hidden p-2">
+          <img id="loginLogoImg" src="https://reasticstudio-dotcom.github.io/reastic-studio/assets/logo-reastic.png" alt="Logo REASTIC STUDIO" class="w-full h-full object-contain" />
+          <i id="loginLogoFallback" data-lucide="camera" class="hidden w-7 h-7 text-amber-400"></i>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-white">REASTIC STUDIO</h1>
         <p class="text-xs text-zinc-400 mt-1">Sistem Manajemen Studio Foto • Cloud Real-Time</p>
@@ -140,8 +142,9 @@
     <header class="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
-            <i data-lucide="camera" class="w-5 h-5 text-zinc-950"></i>
+          <div class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden p-1.5">
+            <img id="headerLogoImg" src="https://reasticstudio-dotcom.github.io/reastic-studio/assets/logo-reastic.png" alt="Logo REASTIC STUDIO" class="w-full h-full object-contain" />
+            <i id="headerLogoFallback" data-lucide="camera" class="hidden w-5 h-5 text-amber-400"></i>
           </div>
           <div>
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">REASTIC STUDIO</h1>
@@ -420,6 +423,37 @@
             </button>
           </div>
         </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="image" class="w-4 h-4 text-amber-400"></i>
+              Logo PNG Studio (Web & Invoice)
+            </h3>
+            <p class="text-xs text-zinc-400 mt-1">Gunakan URL/path PNG dari GitHub Pages agar tampil di semua perangkat dan saat cetak invoice. Upload file PNG hanya tersimpan lokal di browser ini.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div class="w-20 h-20 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-center overflow-hidden p-2 shrink-0">
+              <img id="settingsLogoPreview" src="https://reasticstudio-dotcom.github.io/reastic-studio/assets/logo-reastic.png" alt="Preview Logo PNG" class="w-full h-full object-contain" />
+              <i id="settingsLogoFallback" data-lucide="camera" class="hidden w-7 h-7 text-amber-400"></i>
+            </div>
+            <div class="flex-1 w-full space-y-2.5 text-xs">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="logoUrlInput" type="text" placeholder="https://reasticstudio-dotcom.github.io/reastic-studio/assets/logo-reastic.png"
+                  class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl px-3 py-2.5 text-white outline-none" />
+                <button id="saveLogoUrlBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold">Simpan URL</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload PNG (Lokal)
+                  <input id="logoFileInput" type="file" accept="image/png" class="hidden" />
+                </label>
+                <button id="resetLogoBtn" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300">Reset Default</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -444,7 +478,6 @@
           </div>
         </div>
 
-        <!-- Daftar Menu Paket (Bisa Pilih >= 2 Paket + Pax Otomatis Ubah Harga) -->
         <div class="bg-zinc-950/70 border border-zinc-800 rounded-xl p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -578,10 +611,16 @@
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
-      <div class="flex items-start justify-between border-b border-zinc-800 print-border pb-4">
-        <div>
-          <h2 class="text-xl font-black tracking-tight text-white print-dark-text">REASTIC STUDIO</h2>
-          <p class="text-xs text-zinc-400 print-muted-text mt-0.5">WhatsApp Studio: +62 851-5609-4019</p>
+      <div class="flex items-start justify-between border-b border-zinc-800 print-border pb-4 gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-zinc-950 print-bg-light border border-zinc-800 print-border flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+            <img id="invoiceLogoImg" src="https://reasticstudio-dotcom.github.io/reastic-studio/assets/logo-reastic.png" alt="Logo REASTIC STUDIO" class="w-full h-full object-contain" />
+            <i id="invoiceLogoFallback" data-lucide="camera" class="hidden w-6 h-6 text-amber-400"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-black tracking-tight text-white print-dark-text">REASTIC STUDIO</h2>
+            <p class="text-xs text-zinc-400 print-muted-text mt-0.5">WhatsApp Studio: +62 851-5609-4019</p>
+          </div>
         </div>
         <div class="text-right pr-6 sm:pr-0">
           <p class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">INVOICE</p>
@@ -669,6 +708,8 @@
 
     const STUDIO_WA = "6285156094019";
     const STUDIO_DOC = "reastic";
+    const DEFAULT_LOGO_PNG = "https://reasticstudio-dotcom.github.io/reastic-studio/assets/logo-reastic.png";
+    const LOGO_STORAGE_KEY = "reastic_logo_png";
     const EXPENSE_CATEGORIES = ["Kertas", "Tinta", "Token", "Dekor", "Gaji Karyawan"];
     const DEFAULT_PACKAGES = [
       { group: "pasphoto", name: "pasphoto paket a", price: 10000 }
@@ -731,6 +772,73 @@
       if (!digits.startsWith("62")) digits = "62" + digits;
       return digits;
     };
+
+    // ==================== LOGO PNG HELPER ====================
+    function getStudioLogo() {
+      return localStorage.getItem(LOGO_STORAGE_KEY) || DEFAULT_LOGO_PNG;
+    }
+
+    function bindLogoSlot(imgId, fallbackId, src) {
+      const img = document.getElementById(imgId);
+      const fallback = document.getElementById(fallbackId);
+      if (!img || !fallback) return;
+
+      img.onerror = () => {
+        img.classList.add("hidden");
+        fallback.classList.remove("hidden");
+      };
+      img.onload = () => {
+        fallback.classList.add("hidden");
+        img.classList.remove("hidden");
+      };
+      img.src = src || DEFAULT_LOGO_PNG;
+    }
+
+    function applyStudioLogo(src) {
+      const cleanSrc = (src || DEFAULT_LOGO_PNG).trim();
+      bindLogoSlot("loginLogoImg", "loginLogoFallback", cleanSrc);
+      bindLogoSlot("headerLogoImg", "headerLogoFallback", cleanSrc);
+      bindLogoSlot("invoiceLogoImg", "invoiceLogoFallback", cleanSrc);
+      bindLogoSlot("settingsLogoPreview", "settingsLogoFallback", cleanSrc);
+
+      const urlInput = document.getElementById("logoUrlInput");
+      if (urlInput && !cleanSrc.startsWith("data:image/png;base64,")) {
+        urlInput.value = cleanSrc;
+      }
+    }
+
+    document.getElementById("saveLogoUrlBtn").addEventListener("click", () => {
+      const val = document.getElementById("logoUrlInput").value.trim() || DEFAULT_LOGO_PNG;
+      localStorage.setItem(LOGO_STORAGE_KEY, val);
+      applyStudioLogo(val);
+      showToast("URL logo PNG disimpan.");
+    });
+
+    document.getElementById("logoFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.type !== "image/png") {
+        showToast("Harap pilih file berformat PNG.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+        document.getElementById("logoUrlInput").value = "";
+        applyStudioLogo(dataUrl);
+        showToast("Logo PNG lokal diterapkan (cek URL hosting bila butuh lintas perangkat).");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("resetLogoBtn").addEventListener("click", () => {
+      localStorage.removeItem(LOGO_STORAGE_KEY);
+      applyStudioLogo(DEFAULT_LOGO_PNG);
+      showToast("Logo dikembalikan ke default.", "info");
+    });
+
+    applyStudioLogo(getStudioLogo());
 
     function getBookingItems(b) {
       if (Array.isArray(b.items) && b.items.length) {
@@ -906,7 +1014,6 @@
     document.getElementById("packageSearch").addEventListener("input", renderPackages);
     document.getElementById("packageGroupFilter").addEventListener("change", renderPackages);
 
-    // ==================== PAKET (GROUP) CRUD ====================
     function getUniqueGroups() {
       return [...new Set(packages.map((p) => normalizeGroup(p.group)))].sort();
     }
@@ -1042,7 +1149,6 @@
       }).join("");
     }
 
-    // ==================== MULTI-PAKET BOOKING & AUTO PAX PRICE ====================
     function createEmptyBookingItem() {
       const first = packages[0];
       return first
@@ -1200,7 +1306,6 @@
       lucide.createIcons();
     }
 
-    // ==================== BOOKING CRUD ====================
     window.openBookingModal = (id = null) => {
       document.getElementById("bookingForm").reset();
       document.getElementById("bookingId").value = "";
@@ -1345,6 +1450,8 @@
       const b = bookings.find((x) => x.id === id);
       if (!b) return;
       activeInvoiceId = id;
+      bindLogoSlot("invoiceLogoImg", "invoiceLogoFallback", getStudioLogo());
+
       const items = getBookingItems(b);
       const total = Number(b.totalPrice || 0);
       const paid = b.status === "LUNAS" ? total : Number(b.dpPaid || 0);
